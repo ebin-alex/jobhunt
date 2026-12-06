@@ -1,0 +1,27 @@
+Dear Hiring Team,
+
+I am writing to apply for the {Job Title} position at {Company Name}.
+
+I currently work as a Linux Systems Administrator on a 24x7 operations desk,
+monitoring a global fleet of 2,000+ bare-metal servers and cloud instances,
+triaging alerts before they reach customers, and owning incidents through to
+root cause.
+
+{skills_bullets}
+
+I am serving my notice period (last working day {Last Working Day}) with early
+release available, so I can join immediately and cover shifts without delay.
+
+My resume is attached. I would be glad to discuss how I can strengthen
+{Company Name}'s operations team.
+
+Regards,
+{Sender Name}
+{Headline}
+{Sender Phone} | {Sender Email}
+{LinkedIn} | {GitHub}
+{Location}
+
+Notice period: {Notice Period}
+Willing to relocate: {Relocate}
+Expected CTC: {Expected CTC}

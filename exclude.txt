@@ -1,0 +1,8 @@
+# Companies never to contact. One lowercase fragment per line; matched against
+# the normalised company key, so "acme" also covers "Acme Technologies Pvt Ltd".
+# Lines starting with # are ignored.
+#
+# Add your current employer here so the tool never emails them your own
+# application:
+#
+#   acme

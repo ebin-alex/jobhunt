@@ -1,0 +1,7 @@
+requests>=2.31
+beautifulsoup4>=4.12
+
+# Optional: only needed for `scrape --render`, which drives headless Chromium
+# for careers pages that render their job board with JavaScript.
+#   pip install playwright && playwright install chromium
+# playwright>=1.40

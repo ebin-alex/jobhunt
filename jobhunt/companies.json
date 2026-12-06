@@ -1,0 +1,254 @@
+[
+  {
+    "name": "E2E Networks",
+    "domain": "e2enetworks.com",
+    "urls": ["https://www.e2enetworks.com/careers"],
+    "tags": ["cloud", "datacenter"],
+    "locations": ["Delhi NCR"]
+  },
+  {
+    "name": "MilesWeb",
+    "domain": "milesweb.in",
+    "urls": ["https://www.milesweb.in/careers", "https://www.milesweb.in/company/careers"],
+    "tags": ["hosting"],
+    "locations": ["Mumbai", "Pune"]
+  },
+  {
+    "name": "Sify Technologies",
+    "domain": "sify.com",
+    "urls": ["https://sifycareer.tallite.com/jobs", "https://www.sify.com/careers/"],
+    "tags": ["datacenter", "network", "msp"],
+    "locations": ["Chennai", "Mumbai", "Noida"]
+  },
+  {
+    "name": "CtrlS Datacenters",
+    "domain": "ctrls.com",
+    "urls": ["https://www.ctrls.com/careers/"],
+    "tags": ["datacenter"],
+    "locations": ["Hyderabad", "Mumbai", "Bengaluru"]
+  },
+  {
+    "name": "Web Werks",
+    "domain": "webwerks.in",
+    "urls": ["https://www.webwerks.in/careers", "https://webwerks.in/careers/"],
+    "tags": ["datacenter"],
+    "locations": ["Mumbai", "Pune", "Delhi NCR"]
+  },
+  {
+    "name": "Yotta Infrastructure",
+    "domain": "yotta.com",
+    "urls": ["https://www.yotta.com/careers", "https://yotta.com/careers/"],
+    "tags": ["datacenter"],
+    "locations": ["Mumbai", "Navi Mumbai"]
+  },
+  {
+    "name": "ESDS Software",
+    "domain": "esds.co.in",
+    "urls": ["https://www.esds.co.in/careers", "https://esds.co.in/careers/"],
+    "tags": ["cloud", "datacenter"],
+    "locations": ["Nashik", "Mumbai"]
+  },
+  {
+    "name": "NxtGen Datacenter",
+    "domain": "nxtgen.com",
+    "urls": ["https://www.nxtgen.com/careers", "https://nxtgen.com/careers/"],
+    "tags": ["cloud", "datacenter"],
+    "locations": ["Bengaluru", "Mumbai"]
+  },
+  {
+    "name": "Pi Datacenters",
+    "domain": "pidatacenters.com",
+    "urls": ["https://pidatacenters.com/careers/", "https://www.pidatacenters.com/careers"],
+    "tags": ["datacenter"],
+    "locations": ["Amaravati", "Hyderabad"]
+  },
+  {
+    "name": "Cyfuture India",
+    "domain": "cyfuture.com",
+    "urls": ["https://www.cyfuture.com/careers", "https://cyfuture.com/careers/"],
+    "tags": ["datacenter", "hosting"],
+    "locations": ["Noida"]
+  },
+  {
+    "name": "ZNetLive",
+    "domain": "znetlive.com",
+    "urls": ["https://www.znetlive.com/careers/", "https://znetlive.com/careers"],
+    "tags": ["hosting", "cloud"],
+    "locations": ["Jaipur"]
+  },
+  {
+    "name": "ResellerClub",
+    "domain": "resellerclub.com",
+    "urls": ["https://www.resellerclub.com/careers", "https://resellerclub.com/careers/"],
+    "tags": ["hosting", "domains"],
+    "locations": ["Mumbai"]
+  },
+  {
+    "name": "Go4Hosting",
+    "domain": "go4hosting.in",
+    "urls": ["https://www.go4hosting.in/careers", "https://go4hosting.in/careers/"],
+    "tags": ["hosting", "datacenter"],
+    "locations": ["Noida"]
+  },
+  {
+    "name": "Ideastack Solutions",
+    "domain": "ideastack.com",
+    "urls": ["https://www.ideastack.com/careers/", "https://ideastack.com/careers"],
+    "tags": ["hosting"],
+    "locations": ["Nashik"]
+  },
+  {
+    "name": "BigRock",
+    "domain": "bigrock.in",
+    "urls": ["https://www.bigrock.in/careers", "https://bigrock.in/careers/"],
+    "tags": ["hosting", "domains"],
+    "locations": ["Mumbai"]
+  },
+  {
+    "name": "Cloudways",
+    "domain": "cloudways.com",
+    "urls": ["https://www.cloudways.com/en/careers.php", "https://www.cloudways.com/en/careers"],
+    "tags": ["hosting", "cloud"],
+    "locations": ["Ahmedabad", "Remote"]
+  },
+  {
+    "name": "Hostinger",
+    "domain": "hostinger.com",
+    "urls": ["https://www.hostinger.com/careers", "https://www.hostinger.in/careers"],
+    "tags": ["hosting"],
+    "locations": ["Remote", "Lithuania"]
+  },
+  {
+    "name": "Netmagic (NTT)",
+    "domain": "netmagicsolutions.com",
+    "urls": ["https://www.netmagicsolutions.com/careers", "https://netmagicsolutions.com/careers/"],
+    "tags": ["datacenter", "msp"],
+    "locations": ["Mumbai", "Chennai", "Bengaluru"]
+  },
+  {
+    "name": "STT GDC India",
+    "domain": "sttelemediagdc.in",
+    "urls": ["https://www.sttelemediagdc.in/careers", "https://sttelemediagdc.in/careers"],
+    "tags": ["datacenter"],
+    "locations": ["Mumbai", "Pune", "Chennai", "Bengaluru"]
+  },
+  {
+    "name": "Nxtra by Airtel",
+    "domain": "nxtra.in",
+    "urls": ["https://www.nxtra.in/careers", "https://nxtra.in/careers/"],
+    "tags": ["datacenter"],
+    "locations": ["Gurugram", "Mumbai", "Pune", "Chennai"]
+  },
+  {
+    "name": "AdaniConneX",
+    "domain": "adaniconnex.com",
+    "urls": ["https://www.adaniconnex.com/careers", "https://adaniconnex.com/careers/"],
+    "tags": ["datacenter"],
+    "locations": ["Ahmedabad", "Chennai", "Noida"]
+  },
+  {
+    "name": "TATA Communications",
+    "domain": "tatacommunications.com",
+    "urls": ["https://www.tatacommunications.com/careers/", "https://www.tatacommunications.com/careers"],
+    "tags": ["network", "datacenter", "msp"],
+    "locations": ["Mumbai", "Chennai", "Pune"]
+  },
+  {
+    "name": "RackBank Datacenters",
+    "domain": "rackbank.com",
+    "urls": ["https://www.rackbank.com/careers", "https://rackbank.com/careers/"],
+    "tags": ["datacenter"],
+    "locations": ["Indore"]
+  },
+  {
+    "name": "Zoho",
+    "domain": "zoho.com",
+    "urls": ["https://www.zoho.com/careers/", "https://careers.zohocorp.com/jobs/Careers"],
+    "tags": ["product", "infra"],
+    "locations": ["Chennai", "Tenkasi"]
+  },
+  {
+    "name": "Freshworks",
+    "domain": "freshworks.com",
+    "urls": ["https://www.freshworks.com/company/careers/", "https://careers.freshworks.com/"],
+    "tags": ["product", "infra"],
+    "locations": ["Chennai", "Bengaluru"]
+  },
+  {
+    "name": "BrowserStack",
+    "domain": "browserstack.com",
+    "urls": ["https://www.browserstack.com/careers", "https://browserstack.com/careers"],
+    "tags": ["product", "infra"],
+    "locations": ["Mumbai", "Remote"]
+  },
+  {
+    "name": "Postman",
+    "domain": "postman.com",
+    "urls": ["https://www.postman.com/company/careers/", "https://postman.com/company/careers/"],
+    "tags": ["product", "infra"],
+    "locations": ["Bengaluru", "Remote"]
+  },
+  {
+    "name": "Chargebee",
+    "domain": "chargebee.com",
+    "urls": ["https://www.chargebee.com/careers/", "https://chargebee.com/careers"],
+    "tags": ["product", "infra"],
+    "locations": ["Chennai", "Remote"]
+  },
+  {
+    "name": "Razorpay",
+    "domain": "razorpay.com",
+    "urls": ["https://razorpay.com/jobs/", "https://razorpay.com/careers/"],
+    "tags": ["product", "infra"],
+    "locations": ["Bengaluru"]
+  },
+  {
+    "name": "Zerodha",
+    "domain": "zerodha.com",
+    "urls": ["https://careers.zerodha.com/", "https://zerodha.com/careers/"],
+    "tags": ["product", "infra"],
+    "locations": ["Bengaluru"]
+  },
+  {
+    "name": "Groww",
+    "domain": "groww.in",
+    "urls": ["https://groww.in/careers", "https://groww.in/careers/"],
+    "tags": ["product", "infra"],
+    "locations": ["Bengaluru"]
+  },
+  {
+    "name": "Dream11",
+    "domain": "dream11.com",
+    "urls": ["https://www.dream11.com/careers", "https://dream11.com/careers"],
+    "tags": ["product", "infra"],
+    "locations": ["Mumbai"]
+  },
+  {
+    "name": "Meesho",
+    "domain": "meesho.com",
+    "urls": ["https://www.meesho.io/jobs", "https://meesho.io/jobs"],
+    "tags": ["product", "infra"],
+    "locations": ["Bengaluru"]
+  },
+  {
+    "name": "HackerRank",
+    "domain": "hackerrank.com",
+    "urls": ["https://www.hackerrank.com/careers", "https://hackerrank.com/careers"],
+    "tags": ["product", "infra"],
+    "locations": ["Bengaluru", "Remote"]
+  },
+  {
+    "name": "Hasura",
+    "domain": "hasura.io",
+    "urls": ["https://hasura.io/careers/", "https://hasura.io/careers"],
+    "tags": ["product", "infra"],
+    "locations": ["Bengaluru", "Remote"]
+  },
+  {
+    "name": "Uniphore",
+    "domain": "uniphore.com",
+    "urls": ["https://www.uniphore.com/careers/", "https://uniphore.com/careers"],
+    "tags": ["product", "infra"],
+    "locations": ["Chennai", "Bengaluru"]
+  }
+]

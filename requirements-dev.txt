@@ -1,0 +1,3 @@
+"""Test dependencies. Runtime dependencies live in requirements.txt."""
+
+pytest>=8

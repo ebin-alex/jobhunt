@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local data - never publish these
+data/
+queue/
+*.db
+*.db-wal
+*.db-shm
+*.eml
+
+# Your real identity and credentials
+profile.toml
+.env
+credentials
+
+# LaTeX / editor noise
+*.aux
+*.log
+*.out
+.DS_Store

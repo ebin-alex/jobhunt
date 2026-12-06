@@ -1,0 +1,47 @@
+# Sender identity and resume settings for jobhunt.
+#
+# Copy this file to `profile.toml` and edit it. `profile.toml` is gitignored,
+# so your real details never end up in the repository.
+#
+#   cp profile.example.toml profile.toml
+#
+# Everything below is a placeholder. The tool runs with these values, but you
+# will want your own before composing anything.
+
+[identity]
+name = "Your Name"
+email = "you@example.com"
+phone = "+91 00000 00000"
+location = "City, State, Country"
+headline = "Linux Systems Administrator"
+linkedin = "linkedin.com/in/your-handle"
+github = "github.com/your-handle"
+
+[application]
+# Rendered into every email's footer block.
+notice_period = "Immediate (early release available)"
+expected_ctc = "Rs. 0 - 0 LPA (negotiable)"
+relocate = "Yes - any location in India"
+# Used in the body: "my last working day is {Last Working Day}".
+last_working_day = "31 December 2026"
+
+[resumes]
+# Where your PDF resumes live. ~ is expanded.
+dir = "~/Resume"
+
+# Used when a role family has no specific resume, or the file is missing.
+fallback = "resume.pdf"
+
+# Role family -> PDF filename. Families come from match.py TITLE_FAMILIES.
+linux-admin = "resume.pdf"
+noc = "resume.pdf"
+dc-ops = "resume.pdf"
+cloud-support = "resume.pdf"
+tech-support = "resume.pdf"
+network = "resume.pdf"
+security = "resume.pdf"
+
+[attachments]
+# The filename a recruiter sees when they download the attachment.
+# Keyed by the PDF filename on disk. Anything unlisted keeps its own name.
+"resume.pdf" = "Your_Name_Resume.pdf"

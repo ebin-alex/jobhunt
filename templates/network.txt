@@ -1,0 +1,46 @@
+Dear Hiring Team,
+
+I am writing to apply for the {Job Title} position at {Company Name}.
+
+I currently work as an L1 server administrator on a 24x7 operations desk, where
+networking is the core of the job: keeping a global fleet of 2,000+ bare-metal
+servers reachable across data centres in Europe, North America, South America
+and APAC, and isolating connectivity faults before they become customer
+incidents.
+
+{skills_bullets}
+
+On the routing and switching side I have built and tested OSPF and BGP lab
+topologies (iBGP/eBGP peering, prefix advertisement, failover), and I work daily
+with VLANs, inter-VLAN routing, 802.1Q trunking and TCP/IP troubleshooting. I
+monitor bandwidth, latency and uptime through Zabbix with SNMP polling and
+trigger tuning, which maps directly onto SolarWinds/Nagios style monitoring.
+Firewall and access-control work - iptables, firewalld, UFW, fail2ban and SSH
+hardening - is part of my routine, along with firmware and patch rollouts across
+Dell, HPE, ASUS and Supermicro hardware.
+
+I am a B.Tech Computer Science graduate and an IEEE-published author on network
+intrusion detection, which gave me a solid grounding in packet-level traffic
+analysis and attack patterns. Routing and switching is where I have been
+investing my own study time, and I would welcome the chance to formalise that
+with a CCNA/CCNP pathway alongside the role.
+
+I am based in {Location}, willing to relocate, available to join immediately
+(early release from my notice period), and comfortable with 24x7 rotational
+shifts and in-person work.
+
+My resume is attached. I would welcome the chance to discuss how I can
+contribute to the network operations team at {Company Name}.
+
+Thank you for your time and consideration.
+
+Best regards,
+{Sender Name}
+{Headline}
+{Sender Phone} | {Sender Email}
+{LinkedIn} | {GitHub}
+{Location}
+
+Notice period: {Notice Period}
+Willing to relocate: {Relocate}
+Expected CTC: {Expected CTC}

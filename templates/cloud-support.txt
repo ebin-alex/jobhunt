@@ -1,0 +1,27 @@
+Dear Hiring Team,
+
+I am writing to apply for the {Job Title} position at {Company Name}.
+
+I work across Linux systems and cloud infrastructure - provisioning and
+troubleshooting AWS (EC2, VPC, EBS, IAM) and DigitalOcean/OVHcloud instances,
+automating builds with Python and Bash, and keeping a 2,000+ server estate
+healthy.
+
+{skills_bullets}
+
+I am serving my notice period (last working day {Last Working Day}) with early
+release available, so I am ready to start immediately.
+
+My resume is attached. I would welcome the chance to discuss how my experience
+fits {Company Name}'s cloud and infrastructure work.
+
+Regards,
+{Sender Name}
+{Headline}
+{Sender Phone} | {Sender Email}
+{LinkedIn} | {GitHub}
+{Location}
+
+Notice period: {Notice Period}
+Willing to relocate: {Relocate}
+Expected CTC: {Expected CTC}

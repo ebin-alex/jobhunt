@@ -1,0 +1,26 @@
+Dear Hiring Team,
+
+I am writing to apply for the {Job Title} position at {Company Name}.
+
+I am a Linux Systems Administrator with around a year of hands-on production
+experience, currently responsible for the health and uptime of a global fleet of
+2,000+ enterprise bare-metal servers and AWS instances across four continents.
+
+{skills_bullets}
+
+I am serving my notice period (last working day {Last Working Day}) and my
+current employer is willing to release me early, so I can join immediately.
+
+My resume is attached. I would welcome a short conversation about how I can help
+{Company Name}'s infrastructure team.
+
+Regards,
+{Sender Name}
+{Headline}
+{Sender Phone} | {Sender Email}
+{LinkedIn} | {GitHub}
+{Location}
+
+Notice period: {Notice Period}
+Willing to relocate: {Relocate}
+Expected CTC: {Expected CTC}

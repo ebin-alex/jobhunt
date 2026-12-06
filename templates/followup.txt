@@ -1,0 +1,24 @@
+Dear Hiring Team,
+
+I applied for the {Job Title} position at {Company Name} on
+{Applied On}, and wanted to follow up briefly.
+
+I remain very interested. Since applying I have kept working on the same
+production estate - Linux servers, AWS and Proxmox - so nothing in my profile
+has changed except more hands-on time.
+
+My availability is unchanged: my last working day is {Last Working Day} and my
+current employer will release me early, so I can join at short notice.
+
+If the role is still open I would welcome a short conversation. If it has been
+filled, I would be grateful to be considered for similar openings on your
+infrastructure team.
+
+Thank you for your time.
+
+Regards,
+{Sender Name}
+{Headline}
+{Sender Phone} | {Sender Email}
+{LinkedIn} | {GitHub}
+{Location} - willing to relocate

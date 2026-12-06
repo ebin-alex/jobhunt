@@ -1,0 +1,27 @@
+Dear Hiring Team,
+
+I am writing to apply for the {Job Title} position at {Company Name}.
+
+I have around a year of hands-on Linux and hosting support experience, working
+directly on customer-facing infrastructure tickets - server, DNS, mail and
+application issues - and troubleshooting them to root cause rather than closing
+them at the first workaround.
+
+{skills_bullets}
+
+I am serving my notice period (last working day {Last Working Day}) with early
+release available, so I can join immediately.
+
+My resume is attached. I would welcome a conversation about how I can contribute
+to {Company Name}'s support team.
+
+Regards,
+{Sender Name}
+{Headline}
+{Sender Phone} | {Sender Email}
+{LinkedIn} | {GitHub}
+{Location}
+
+Notice period: {Notice Period}
+Willing to relocate: {Relocate}
+Expected CTC: {Expected CTC}
