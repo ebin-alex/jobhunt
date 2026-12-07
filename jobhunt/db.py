@@ -130,6 +130,38 @@ def company_key(name: str) -> str:
     return key or name.lower()
 
 
+def contacted_within(con: sqlite3.Connection, days: int = 60) -> set[str]:
+    """Company keys contacted in the last `days`, however they were contacted.
+
+    There are two independent records of contact: applications joined to their
+    job (everything this tool sent) and `companies.last_contacted` (which also
+    covers applications imported from Gmail's Sent folder, whose job_id is
+    NULL). Reading both is what stops a manual application being treated as a
+    fresh company.
+    """
+    keys: set[str] = set()
+    for row in con.execute(
+        """SELECT DISTINCT j.company_key FROM jobs j
+           JOIN applications a ON a.job_id = j.id
+           WHERE a.status = 'sent' AND a.sent_at > datetime('now', ?)""",
+        (f"-{days} days",),
+    ):
+        if row["company_key"]:
+            keys.add(row["company_key"])
+    for row in con.execute(
+        "SELECT company_key, last_contacted FROM companies "
+        "WHERE last_contacted IS NOT NULL"
+    ):
+        try:
+            last = datetime.fromisoformat(row["last_contacted"].replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        age = (datetime.now(timezone.utc) - last).days
+        if age < days:
+            keys.add(row["company_key"])
+    return keys
+
+
 def upsert_job(con: sqlite3.Connection, job: dict) -> bool:
     """Insert or refresh a job. Returns True if this job is new to the DB."""
     ts = now_iso()

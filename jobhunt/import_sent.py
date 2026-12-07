@@ -37,6 +37,72 @@ def _iso(value: str) -> str | None:
     return dt.astimezone(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _domain_label(address: str) -> str:
+    """`hr@simelabs.com` -> `simelabs`. Skips mail-like subdomains."""
+    if "@" not in (address or ""):
+        return ""
+    domain = address.split("@")[-1].lower().strip(".")
+    if not domain:
+        return ""
+    parts = domain.split(".")
+    if len(parts) > 2 and parts[0] in {"mail", "email", "hr", "careers", "jobs", "smtp"}:
+        parts = parts[1:]
+    return parts[0]
+
+
+def resolve_company_key(con, address: str) -> str | None:
+    """Which known company owns this mailbox?
+
+    Imported rows carry no job_id, so the company has to be recovered from the
+    recipient domain. The domain label shares a run of characters with the
+    normalised company name often enough to identify it; when it does not, we
+    simply record nothing rather than guess.
+    """
+    label = _domain_label(address)
+    if len(label) < 5:
+        return None
+    for row in con.execute("SELECT company_key FROM companies"):
+        key = (row["company_key"] or "").lower()
+        if not key:
+            continue
+        if key[:5] in label or label[:5] in key:
+            return row["company_key"]
+    return None
+
+
+def backfill_company_contacts(con, *, write: bool = True) -> int:
+    """Repair rows imported before company resolution existed.
+
+    Imported applications have job_id NULL, so a join can never find them. This
+    walks them, resolves the company from the recipient domain, and moves
+    `companies.last_contacted` forward to the real contact date.
+    """
+    rows = con.execute(
+        """SELECT to_addr, sent_at FROM applications
+           WHERE job_id IS NULL AND status = 'sent' AND sent_at IS NOT NULL"""
+    ).fetchall()
+    fixed = 0
+    for row in rows:
+        key = resolve_company_key(con, row["to_addr"])
+        if not key:
+            continue
+        fixed += 1
+        if write:
+            con.execute(
+                """
+                UPDATE companies
+                   SET last_contacted = CASE
+                           WHEN last_contacted IS NULL OR last_contacted < ? THEN ?
+                           ELSE last_contacted END
+                 WHERE company_key = ?
+                """,
+                (row["sent_at"], row["sent_at"], key),
+            )
+    if write:
+        con.commit()
+    return fixed
+
+
 def import_sent(con, *, days: int = 365, write: bool = True) -> dict:
     messages = mailbox.sent_since(days)
     known = {
@@ -72,6 +138,7 @@ def import_sent(con, *, days: int = 365, write: bool = True) -> dict:
             }
         )
 
+    matched = 0
     if write:
         for item in candidates:
             con.execute(
@@ -90,11 +157,30 @@ def import_sent(con, *, days: int = 365, write: bool = True) -> dict:
                     "imported from Gmail Sent",
                 ),
             )
+            # The row has no job_id, so the 60-day cooldown cannot find it by
+            # joining jobs. Bumping the companies row is what makes imported
+            # applications actually block a repeat contact.
+            key = resolve_company_key(con, item["to_addr"])
+            if not key:
+                continue
+            matched += 1
+            con.execute(
+                """
+                UPDATE companies
+                   SET contact_count = contact_count + 1,
+                       last_contacted = CASE
+                           WHEN last_contacted IS NULL OR last_contacted < ? THEN ?
+                           ELSE last_contacted END
+                 WHERE company_key = ?
+                """,
+                (item["sent_at"], item["sent_at"], key),
+            )
         con.commit()
 
     return {
         "scanned": len(messages),
         "imported": len(candidates),
         "already_known": skipped_existing,
+        "companies_matched": matched,
         "rows": candidates,
     }

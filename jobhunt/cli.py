@@ -335,15 +335,7 @@ def cmd_alerts(args) -> int:
 
     con = db.connect()
     cutoff = _date.today() - _td(days=args.max_age)
-    applied = {
-        r["company_key"]
-        for r in con.execute(
-            """SELECT DISTINCT j.company_key FROM jobs j
-               JOIN applications a ON a.job_id = j.id
-               WHERE a.status = 'sent' AND a.sent_at > datetime('now', '-60 days')"""
-        )
-        if r["company_key"]
-    }
+    applied = db.contacted_within(con, 60)
 
     rows = []
     kept = 0

@@ -81,27 +81,7 @@ def candidates(
     """Companies worth a speculative email, strongest infrastructure first."""
     exclusions = compose.load_exclusions()
 
-    contacted = {
-        r["company_key"]
-        for r in con.execute(
-            """SELECT DISTINCT j.company_key FROM jobs j
-               JOIN applications a ON a.job_id = j.id
-               WHERE a.status = 'sent' AND a.sent_at > datetime('now', '-60 days')"""
-        )
-        if r["company_key"]
-    }
-    # The companies table is the other record of contact (set at send time).
-    for r in con.execute(
-        "SELECT company_key, last_contacted FROM companies WHERE last_contacted IS NOT NULL"
-    ):
-        try:
-            from datetime import date, datetime
-
-            last = datetime.fromisoformat(r["last_contacted"]).date()
-            if (date.today() - last).days < send.COMPANY_COOLDOWN_DAYS:
-                contacted.add(r["company_key"])
-        except ValueError:
-            continue
+    contacted = db.contacted_within(con, send.COMPANY_COOLDOWN_DAYS)
 
     rows = con.execute(
         """
