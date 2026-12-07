@@ -256,6 +256,8 @@ def cmd_send(args) -> int:
             print(f"  #{row['id']:<4} {row['to_addr']:<34} {row['subject']}")
     for app_id, reason in result["skipped"]:
         print(f"  skipped #{app_id}: {reason}")
+    if result.get("reconnects"):
+        print(f"smtp reconnects: {result['reconnects']}")
     if not args.go:
         print("\nthis was a dry run. add --go to actually send.")
     con.close()
@@ -505,6 +507,8 @@ def cmd_followup(args) -> int:
             print(f"  #{row['id']:<4} {row['to_addr']:<34} applied {(row['sent_at'] or '')[:10]}")
     for app_id, reason in result["skipped"]:
         print(f"  skipped #{app_id}: {reason}")
+    if result.get("reconnects"):
+        print(f"smtp reconnects: {result['reconnects']}")
     if not args.go:
         print("\nthis was a dry run. add --go to actually send.")
     con.close()

@@ -244,6 +244,7 @@ def send_batch(
 
     sent: list[int] = []
     skipped: list[tuple[int, str]] = []
+    reconnects = 0
 
     try:
         for row in rows:
@@ -270,9 +271,28 @@ def send_batch(
                 _wait_for_gap(con)
                 msg = build_message(address, row)
                 try:
+                    if server is None:
+                        server = _smtp(address, password)
                     server.send_message(msg)
-                except smtplib.SMTPException as exc:
-                    skipped.append((row["id"], f"smtp: {exc}"))
+                except (smtplib.SMTPException, OSError) as exc:
+                    # The connection died (idle timeout, network blip). Rebuild
+                    # it so the rest of the batch still goes out - but do not
+                    # retry this message: a timeout after DATA may mean Gmail
+                    # already accepted it, and a second copy is worse than a
+                    # manual check.
+                    skipped.append((row["id"], f"smtp: {exc} - reconnect, not retried"))
+                    try:
+                        if server is not None:
+                            server.quit()
+                    except Exception:
+                        pass
+                    server = None
+                    try:
+                        server = _smtp(address, password)
+                        reconnects += 1
+                    except Exception as exc2:
+                        skipped.append((row["id"], f"smtp: cannot reconnect: {exc2}"))
+                        break
                     continue
 
                 con.execute(
@@ -310,6 +330,7 @@ def send_batch(
         "skipped": skipped,
         "cap": cap,
         "already_today": already,
+        "reconnects": reconnects,
     }
 
 
