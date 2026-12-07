@@ -139,6 +139,11 @@ Let the alert emails land in the inbox. Every morning you get a handful of
 links; the resume is already chosen per role family. That is roughly 30 seconds
 per application and no account risk.
 
+The `alerts` command automates the *reading* half of this without touching
+Naukri: it parses the alert emails out of your own Gmail and prints a ranked,
+date-filtered digest (`jobhunt/alerts.py`). It cannot produce email addresses
+because alerts do not contain any — applying still happens in the portal.
+
 The email lane is for depth — a tailored message to a named HR mailbox. The
 portal lane is for breadth. Neither is sufficient alone.
 

@@ -7,6 +7,7 @@ import sys
 import textwrap
 
 from . import db, followup, import_sent, match, replies, send, verify
+from . import alerts
 from . import scrape_careers, scrape_careers_js, scrape_infopark, scrape_technopark
 from .compose import compose_batch, compose_job, load_exclusions
 
@@ -318,6 +319,76 @@ def cmd_replies(args) -> int:
     return 0
 
 
+def cmd_alerts(args) -> int:
+    """Rank postings found in job-alert emails. Read-only: nothing is stored."""
+    from datetime import date as _date, timedelta as _td
+
+    try:
+        postings = alerts.collect(days=args.days)
+    except Exception as exc:
+        print(f"could not read alert mail: {exc}", file=sys.stderr)
+        return 1
+
+    if not postings:
+        print("no alert emails found in the last %d days" % args.days)
+        return 0
+
+    con = db.connect()
+    cutoff = _date.today() - _td(days=args.max_age)
+    applied = {
+        r["company_key"]
+        for r in con.execute(
+            """SELECT DISTINCT j.company_key FROM jobs j
+               JOIN applications a ON a.job_id = j.id
+               WHERE a.status = 'sent' AND a.sent_at > datetime('now', '-60 days')"""
+        )
+        if r["company_key"]
+    }
+
+    rows = []
+    kept = 0
+    too_old = 0
+    too_senior = 0
+    for job in postings:
+        if job["posted"] and job["posted"] < cutoff:
+            too_old += 1
+            continue
+        if job["exp_lo"] is not None and job["exp_lo"] > args.max_exp:
+            too_senior += 1
+            continue
+        score, _, _ = match.score_job(job["title"], job["company"], "", None)
+        if score < args.min_score:
+            continue
+        key = db.company_key(job["company"])
+        flag = "APPLIED" if key in applied else ""
+        exp = f"{job['exp_lo']}-{job['exp_hi']}" if job["exp_lo"] is not None else "?"
+        rows.append(
+            [
+                str(job["posted"] or ""),
+                f"{score:.0f}",
+                _trunc(job["title"], 38),
+                _trunc(job["company"], 24),
+                _trunc(job["location"], 26),
+                exp,
+                _trunc(job["ctc"], 16),
+                flag,
+            ]
+        )
+        kept += 1
+
+    rows.sort(key=lambda r: (r[0], r[1]), reverse=True)
+    rows = rows[: args.limit]
+
+    print(_table(rows, ["posted", "score", "title", "company", "location", "exp", "ctc", ""]))
+    print(
+        f"\n{kept} shown  |  {too_old} older than {args.max_age}d  |  "
+        f"{too_senior} want more than {args.max_exp} yrs  |  {len(postings)} total"
+    )
+    print("these are portal applications - no HR address is published in alerts")
+    con.close()
+    return 0
+
+
 def cmd_import_sent(args) -> int:
     """Bring applications you sent by hand into the database."""
     con = db.connect()
@@ -461,6 +532,17 @@ def main(argv: list[str] | None = None) -> int:
         help="override today's warm-up cap (use sparingly)",
     )
     s.set_defaults(func=cmd_send)
+
+    s = sub.add_parser(
+        "alerts",
+        help="rank fresh postings found in Naukri alert emails (read-only, no sending)",
+    )
+    s.add_argument("--days", type=int, default=21, help="how far back to read alert mail")
+    s.add_argument("--max-age", type=int, default=14, help="ignore postings older than N days")
+    s.add_argument("--max-exp", type=int, default=3, help="ignore roles wanting more years")
+    s.add_argument("--min-score", type=float, default=30, help="minimum match score")
+    s.add_argument("--limit", type=int, default=30)
+    s.set_defaults(func=cmd_alerts)
 
     s = sub.add_parser("import-sent", help="import applications you sent by hand from Gmail")
     s.add_argument("--days", type=int, default=365)

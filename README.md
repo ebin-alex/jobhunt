@@ -46,6 +46,7 @@ scrape ──> score ──> queue ──> compose ──> approve ──> send 
 | Replies | `mailbox.py`, `replies.py` | Classifies every sent application as `replied` / `auto-ack` / `bounced` / `silent` |
 | Follow up | `followup.py` | One threaded follow-up, only after 5 business days, only if the employer stayed silent |
 | Import | `import_sent.py` | Reads Gmail's Sent folder so applications you sent by hand are also protected by the duplicate guard |
+| Alerts | `alerts.py` | Parses Naukri job-alert emails into a dated, ranked digest — read-only, portal links only |
 
 Every stage is a separate command and every stage is inspectable. The database is
 a single SQLite file.
@@ -173,6 +174,7 @@ Two other local files matter:
 
 ./jobhunt.sh verify --dry-run                # DNS-check every HR address
 
+./jobhunt.sh alerts                          # fresh roles from Naukri alert emails
 ./jobhunt.sh import-sent --days 120          # backfill manual applications
 ./jobhunt.sh replies                         # replied / auto-ack / bounced / silent
 ./jobhunt.sh followup                        # dry run: who would get a nudge
@@ -240,6 +242,32 @@ sustain 30–40 applications a day — the portal lane has to run alongside it.
 
 Numbers and method: [docs/scrapers.md](docs/scrapers.md).
 
+### `alerts` — the digest without the site
+
+Naukri's alert emails are structured enough to parse, and they carry the
+posting date inside the job URL:
+
+```
+/jd/job-listings-server-administration-micro-labs-bengaluru-2-to-5-years-051226
+                └── title ──┘└── company ──┘└ location ┘└ exp ┘└ DDMMYY ┘
+```
+
+So `alerts` reads your own inbox, extracts title, company, location, experience
+band, salary and posting date, scores each posting against your profile, and
+prints a digest filtered to the last fortnight and to roles asking ≤3 years:
+
+```bash
+./jobhunt.sh alerts
+./jobhunt.sh alerts --max-age 7 --min-score 35
+```
+
+It stores nothing and sends nothing. Every row is a **portal application** —
+Naukri alerts publish no HR address, so there is no email to send. This lane
+exists to stop you opening the site just to find out what is new.
+
+Because it only ever reads mail you already received, it makes no request to
+Naukri's servers at all — the only connection is IMAP to your own Gmail.
+
 ## Layout
 
 ```text
@@ -260,6 +288,7 @@ jobhunt/                 package
   replies.py             reply classification
   followup.py            eligibility, threading, business-day maths
   import_sent.py         backfill manual applications
+  alerts.py              parse Naukri alert emails into a dated digest
   verify.py              DNS checks for HR addresses
   cli.py                 command surface
   companies.json         pan-India company registry
