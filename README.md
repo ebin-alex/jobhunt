@@ -48,6 +48,7 @@ scrape ──> score ──> queue ──> compose ──> approve ──> send 
 | Import | `import_sent.py` | Reads Gmail's Sent folder so applications you sent by hand are also protected by the duplicate guard |
 | Alerts | `alerts.py` | Parses Naukri job-alert emails into a dated, ranked digest — read-only, portal links only |
 | Speculative | `speculative.py` | Emails infra companies that publish an HR address but advertise no matching role |
+| Ingest | `posts.py` | Turns pasted recruiter posts (LinkedIn etc.) into scored jobs — offline parsing only |
 
 Every stage is a separate command and every stage is inspectable. The database is
 a single SQLite file.
@@ -183,6 +184,8 @@ name, so `acme` also covers `Acme Technologies Pvt Ltd`.
 ./jobhunt.sh alerts                          # fresh roles from Naukri alert emails
 ./jobhunt.sh speculative --list              # infra companies with no matching posting
 ./jobhunt.sh speculative --limit 30          # draft speculative applications
+./jobhunt.sh ingest posts.txt                # pasted LinkedIn/recruiter posts -> jobs
+./jobhunt.sh ingest - --dry-run              # paste from stdin, store nothing
 ./jobhunt.sh import-sent --days 120          # backfill manual applications
 ./jobhunt.sh replies                         # replied / auto-ack / bounced / silent
 ./jobhunt.sh followup                        # dry run: who would get a nudge
@@ -301,6 +304,27 @@ reading it. Two rules keep it honest: the message says plainly that it is
 speculative, and it only ever goes to a published `careers@`/`hr@` mailbox —
 never to a named individual who happened to appear in a posting.
 
+### `ingest` — recruiter posts with an address in them
+
+Job posts on LinkedIn (and forums, WhatsApp groups, mailing lists) often carry
+the mailbox directly: *"share your resume with hr@acme.com"*. That address is
+published for exactly this purpose, so it is safe to apply to — unlike a guessed
+name pattern. Nothing here touches LinkedIn; you copy the post text and this
+turns it into a normal job.
+
+```bash
+./jobhunt.sh ingest posts.txt          # many posts, separated by ---
+./jobhunt.sh ingest - --dry-run        # paste into stdin, store nothing
+```
+
+For each post it extracts the role (from `Role:`/`Job Title:` or a "hiring for…"
+phrase), the company (from `Company:` or the address domain), every usable
+address, the locations it recognises, and the experience band. Each one is
+scored like any other job, so the off-profile ones never reach your queue.
+
+Afterwards the usual flow applies — `queue`, `compose`, review, `approve`,
+`send` — including the 60-day cooldown and the daily cap.
+
 ## Layout
 
 ```text
@@ -323,6 +347,7 @@ jobhunt/                 package
   import_sent.py         backfill manual applications
   alerts.py              parse Naukri alert emails into a dated digest
   speculative.py         email infra companies with no matching posting
+  posts.py               parse pasted recruiter posts into jobs
   verify.py              DNS checks for HR addresses
   cli.py                 command surface
   companies.json         pan-India company registry

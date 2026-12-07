@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 import textwrap
+from pathlib import Path
 
 from . import db, followup, import_sent, match, replies, send, verify
 from . import alerts
@@ -419,6 +420,44 @@ def cmd_speculative(args) -> int:
     return 0
 
 
+def cmd_ingest(args) -> int:
+    """Paste-in job posts (LinkedIn and friends) -> scored jobs, ready to compose."""
+    from . import posts
+
+    if args.file == "-":
+        text = sys.stdin.read()
+        label = "stdin"
+    else:
+        path = Path(args.file)
+        if not path.exists():
+            print(f"no such file: {path}", file=sys.stderr)
+            return 2
+        text = path.read_text(encoding="utf-8")
+        label = str(path)
+
+    con = db.connect()
+    stats = posts.ingest(con, text, min_score=args.min_score, write=not args.dry_run)
+
+    if stats["rows"]:
+        rows = [
+            [f"{r['score']:.0f}", _trunc(r["title"], 40), _trunc(r["company"], 26), r["email"]]
+            for r in sorted(stats["rows"], key=lambda r: -r["score"])
+        ]
+        print(_table(rows, ["score", "title", "company", "email"]))
+        print()
+
+    verb = "would store" if args.dry_run else "stored"
+    print(
+        f"{stats['posts']} post(s) read from {label}  |  {verb} {stats['stored']}  |  "
+        f"{stats['no_email']} had no address  |  {stats['duplicate']} already known  |  "
+        f"{stats['dropped']} off-profile"
+    )
+    if stats["stored"] and not args.dry_run:
+        print("next:  ./jobhunt.sh compose --limit 20   then review, approve, send")
+    con.close()
+    return 0
+
+
 def cmd_import_sent(args) -> int:
     """Bring applications you sent by hand into the database."""
     con = db.connect()
@@ -582,6 +621,15 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--min-infra", type=int, default=3, help="minimum infra signals")
     s.add_argument("--limit", type=int, default=30)
     s.set_defaults(func=cmd_speculative)
+
+    s = sub.add_parser(
+        "ingest",
+        help="turn pasted job posts (LinkedIn etc.) into scored jobs",
+    )
+    s.add_argument("file", help="text file of pasted posts, or - for stdin")
+    s.add_argument("--min-score", type=float, default=0.0)
+    s.add_argument("--dry-run", action="store_true", help="parse and score, store nothing")
+    s.set_defaults(func=cmd_ingest)
 
     s = sub.add_parser("import-sent", help="import applications you sent by hand from Gmail")
     s.add_argument("--days", type=int, default=365)
