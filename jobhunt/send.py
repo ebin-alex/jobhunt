@@ -37,6 +37,9 @@ SEND_WINDOW = (10, 17)  # 10:00-17:59 IST
 # working through a list rather than a burst, and still fits the window:
 # 30 messages at ~6 minutes average is a bit over three hours.
 MIN_GAP, MAX_GAP = 240, 480
+# Seconds to wait before each attempt to rebuild a dead SMTP session. Repeated
+# timeouts usually mean throttling, and reconnecting instantly makes it worse.
+RECONNECT_BACKOFF = (60, 180, 300)
 
 
 # --------------------------------------------------------------------------
@@ -245,6 +248,7 @@ def send_batch(
     sent: list[int] = []
     skipped: list[tuple[int, str]] = []
     reconnects = 0
+    last_error: Exception | None = None
 
     try:
         for row in rows:
@@ -268,30 +272,39 @@ def send_batch(
                 continue
 
             if go:
-                _wait_for_gap(con)
+                _wait_for_gap(con, minimum=gap[0])
                 msg = build_message(address, row)
                 try:
                     if server is None:
                         server = _smtp(address, password)
                     server.send_message(msg)
                 except (smtplib.SMTPException, OSError) as exc:
-                    # The connection died (idle timeout, network blip). Rebuild
-                    # it so the rest of the batch still goes out - but do not
-                    # retry this message: a timeout after DATA may mean Gmail
-                    # already accepted it, and a second copy is worse than a
-                    # manual check.
-                    skipped.append((row["id"], f"smtp: {exc} - reconnect, not retried"))
+                    # The connection died (idle timeout, throttling, network
+                    # blip). Rebuild it so the rest of the batch still goes out -
+                    # but do not retry this message: a timeout after DATA may
+                    # mean Gmail already accepted it, and a second copy is worse
+                    # than a manual check.
+                    skipped.append((row["id"], f"smtp: {exc} - not retried"))
                     try:
                         if server is not None:
                             server.quit()
                     except Exception:
                         pass
                     server = None
-                    try:
-                        server = _smtp(address, password)
-                        reconnects += 1
-                    except Exception as exc2:
-                        skipped.append((row["id"], f"smtp: cannot reconnect: {exc2}"))
+                    # Back off before reconnecting: hammering a throttling
+                    # server just extends the throttle.
+                    for delay in RECONNECT_BACKOFF:
+                        time.sleep(delay)
+                        try:
+                            server = _smtp(address, password)
+                            reconnects += 1
+                            break
+                        except Exception as exc2:
+                            last_error = exc2
+                    if server is None:
+                        skipped.append(
+                            (row["id"], f"smtp: cannot reconnect: {last_error}")
+                        )
                         break
                     continue
 

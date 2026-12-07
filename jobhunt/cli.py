@@ -223,6 +223,18 @@ def cmd_approve(args) -> int:
 
 
 def cmd_send(args) -> int:
+    gap = (send.MIN_GAP, send.MAX_GAP)
+    if args.gap:
+        try:
+            low, high = (int(x) for x in args.gap.split(","))
+        except ValueError:
+            print("--gap needs two numbers, e.g. --gap 600,900", file=sys.stderr)
+            return 2
+        if low <= 0 or high < low:
+            print("--gap needs 0 < MIN <= MAX", file=sys.stderr)
+            return 2
+        gap = (low, high)
+
     con = db.connect()
     try:
         result = send.send_batch(
@@ -232,6 +244,7 @@ def cmd_send(args) -> int:
             ignore_window=args.ignore_window,
             dedupe=not args.no_dedupe,
             cap_override=args.cap,
+            gap=gap,
         )
     except send.SendError as exc:
         print(f"cannot send: {exc}", file=sys.stderr)
@@ -603,6 +616,12 @@ def main(argv: list[str] | None = None) -> int:
         type=int,
         default=None,
         help="override today's warm-up cap (use sparingly)",
+    )
+    s.add_argument(
+        "--gap",
+        default=None,
+        metavar="MIN,MAX",
+        help="seconds between messages, e.g. 600,900 (default 240,480)",
     )
     s.set_defaults(func=cmd_send)
 
