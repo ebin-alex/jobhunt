@@ -96,6 +96,10 @@ def candidates(
     ).fetchall()
 
     out: list[dict] = []
+    drafted = {
+        (r["to_addr"] or "").lower()
+        for r in con.execute("SELECT to_addr FROM applications")
+    }
     for row in rows:
         if not include_contacted and row["company_key"] in contacted:
             continue
@@ -115,6 +119,8 @@ def candidates(
         if ranked:
             address = ranked[0]
         if not address:
+            continue
+        if address.lower() in drafted:
             continue
 
         # Anchor the application to this company's best-scoring posting. That

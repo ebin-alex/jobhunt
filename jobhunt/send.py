@@ -33,7 +33,10 @@ IST = ZoneInfo("Asia/Kolkata")
 WARMUP_CAPS = [(7, 12), (14, 22), (999, 35)]
 COMPANY_COOLDOWN_DAYS = 60
 SEND_WINDOW = (10, 17)  # 10:00-17:59 IST
-MIN_GAP, MAX_GAP = 90, 150  # seconds between sends
+# Seconds between sends. Wide enough that a 30-message day reads as a person
+# working through a list rather than a burst, and still fits the window:
+# 30 messages at ~6 minutes average is a bit over three hours.
+MIN_GAP, MAX_GAP = 240, 480
 
 
 # --------------------------------------------------------------------------

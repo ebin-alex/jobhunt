@@ -156,6 +156,8 @@ def contacted_within(con: sqlite3.Connection, days: int = 60) -> set[str]:
             last = datetime.fromisoformat(row["last_contacted"].replace("Z", "+00:00"))
         except ValueError:
             continue
+        if last.tzinfo is None:
+            last = last.replace(tzinfo=timezone.utc)
         age = (datetime.now(timezone.utc) - last).days
         if age < days:
             keys.add(row["company_key"])
