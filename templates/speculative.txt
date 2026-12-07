@@ -1,0 +1,34 @@
+Dear Hiring Team,
+
+I am writing about Linux and systems-administration openings at {Company Name}.
+
+I do not see a current role that matches, so this is a speculative application -
+I would rather ask than wait for the right posting to appear.
+
+I work as an L1 Linux systems administrator on a 24x7 operations desk, looking
+after a global fleet of 2,000+ bare-metal servers and cloud instances: alert
+triage, incident ownership through to root cause, and the automation that keeps
+the manual work down.
+
+{skills_bullets}
+
+I am serving my notice period (last working day {Last Working Day}) with early
+release available, so I can start at short notice, and I am open to relocating
+anywhere in India.
+
+If you keep a talent pool for infrastructure roles, I would be glad to be in it.
+If not, I would be grateful if you could point me at whoever owns hiring for that
+team - I will not follow up more than once.
+
+My resume is attached.
+
+Regards,
+{Sender Name}
+{Headline}
+{Sender Phone} | {Sender Email}
+{LinkedIn} | {GitHub}
+{Location}
+
+Notice period: {Notice Period}
+Willing to relocate: {Relocate}
+Expected CTC: {Expected CTC}

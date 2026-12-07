@@ -389,6 +389,44 @@ def cmd_alerts(args) -> int:
     return 0
 
 
+def cmd_speculative(args) -> int:
+    """Companies that run infrastructure but are advertising no matching role."""
+    from . import speculative
+
+    con = db.connect()
+    cands = speculative.candidates(
+        con, min_infra=args.min_infra, limit=args.limit, include_contacted=False
+    )
+
+    if args.list:
+        rows = [
+            [
+                str(c["infra"].__len__()),
+                str(c["jobs"]),
+                _trunc(c["company"], 34),
+                _trunc(c["email"], 32),
+                ",".join(c["infra"][:5]),
+            ]
+            for c in cands
+        ]
+        print(_table(rows, ["infra", "jobs", "company", "email", "signals"]))
+        print(f"\n{len(cands)} candidates (60-day cooldown and exclude.txt already applied)")
+        con.close()
+        return 0
+
+    results = speculative.compose_batch(
+        con, min_infra=args.min_infra, limit=args.limit, dry_run=True
+    )
+    drafted = [r for r in results if r["status"] == "drafted"]
+    for r in drafted:
+        print(f"  {r['company'][:40]:<40} -> {r['to']}")
+    print(f"\n{len(drafted)} speculative draft(s) written to queue/")
+    if drafted:
+        print("review, then:  ./jobhunt.sh approve --all && ./jobhunt.sh send")
+    con.close()
+    return 0
+
+
 def cmd_import_sent(args) -> int:
     """Bring applications you sent by hand into the database."""
     con = db.connect()
@@ -543,6 +581,15 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--min-score", type=float, default=30, help="minimum match score")
     s.add_argument("--limit", type=int, default=30)
     s.set_defaults(func=cmd_alerts)
+
+    s = sub.add_parser(
+        "speculative",
+        help="speculatively apply to infra companies with no matching posting",
+    )
+    s.add_argument("--list", action="store_true", help="show candidates, compose nothing")
+    s.add_argument("--min-infra", type=int, default=3, help="minimum infra signals")
+    s.add_argument("--limit", type=int, default=30)
+    s.set_defaults(func=cmd_speculative)
 
     s = sub.add_parser("import-sent", help="import applications you sent by hand from Gmail")
     s.add_argument("--days", type=int, default=365)

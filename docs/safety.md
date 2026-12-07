@@ -113,7 +113,10 @@ reads as persistence.
 - Scrape LinkedIn, Naukri, Instahyre or Hirist (terms of service, account risk).
 - Guess recruiter personal addresses from name patterns.
 - Send to `noreply@`, `postmaster@`, `abuse@`, `webmaster@`.
-- Contact your current employer — put them in `exclude.txt`.
+- Contact your current employer — put them in `exclude.local.txt`, which is
+  gitignored so the published `exclude.txt` stays a clean example.
+- Send a speculative message to a named individual; speculative mail only goes
+  to a published `careers@` / `hr@` mailbox whose domain matches the company.
 - Send two emails to the same company within 60 days, for any reason.
 - Run without a human approving the wording.
 

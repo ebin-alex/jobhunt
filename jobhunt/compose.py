@@ -261,8 +261,7 @@ def compose_job(con, job, *, dry_run: bool = True, force: bool = False) -> dict:
     }
 
 
-def load_exclusions() -> list[str]:
-    path = BASE_DIR / "exclude.txt"
+def _read_fragments(path: Path) -> list[str]:
     if not path.exists():
         return []
     out: list[str] = []
@@ -271,6 +270,18 @@ def load_exclusions() -> list[str]:
         if line and not line.startswith("#"):
             out.append(line)
     return out
+
+
+def load_exclusions() -> list[str]:
+    """Company blocklist.
+
+    `exclude.txt` is published and holds only examples; `exclude.local.txt` is
+    gitignored and holds the real one (your current employer, old clients...).
+    Both are merged so the repo stays publishable.
+    """
+    fragments = _read_fragments(BASE_DIR / "exclude.txt")
+    fragments += _read_fragments(BASE_DIR / "exclude.local.txt")
+    return list(dict.fromkeys(fragments))
 
 
 def is_excluded(company: str, exclusions: list[str]) -> bool:

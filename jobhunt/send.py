@@ -321,10 +321,10 @@ def approve(con, *, ids: list[int] | None = None, all_drafts: bool = False, min_
     elif all_drafts:
         cur = con.execute(
             """UPDATE applications SET status='approved'
-               WHERE status='draft' AND job_id IN (
-                   SELECT id FROM jobs WHERE score >= ?
-               )""",
-            (min_score,),
+               WHERE status='draft'
+                 AND (job_id IN (SELECT id FROM jobs WHERE score >= ?)
+                      OR (? <= 0 AND intent = 'speculative'))""",
+            (min_score, min_score),
         )
     else:
         return 0

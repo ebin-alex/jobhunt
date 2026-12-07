@@ -47,6 +47,7 @@ scrape ──> score ──> queue ──> compose ──> approve ──> send 
 | Follow up | `followup.py` | One threaded follow-up, only after 5 business days, only if the employer stayed silent |
 | Import | `import_sent.py` | Reads Gmail's Sent folder so applications you sent by hand are also protected by the duplicate guard |
 | Alerts | `alerts.py` | Parses Naukri job-alert emails into a dated, ranked digest — read-only, portal links only |
+| Speculative | `speculative.py` | Emails infra companies that publish an HR address but advertise no matching role |
 
 Every stage is a separate command and every stage is inspectable. The database is
 a single SQLite file.
@@ -147,8 +148,13 @@ Two other local files matter:
 
 | File | Purpose |
 |---|---|
-| `exclude.txt` | Companies never to contact — put your current employer here |
+| `exclude.txt` | Example company blocklist — safe to publish |
+| `exclude.local.txt` | Your real blocklist (current employer). Gitignored, merged with the above |
 | `jobhunt/companies.json` | The pan-India careers-page registry (see below) |
+
+Keep your actual blocklist in `exclude.local.txt`. Both files accept one
+lowercase fragment per line and are matched against the normalised company
+name, so `acme` also covers `Acme Technologies Pvt Ltd`.
 
 ## Commands
 
@@ -175,6 +181,8 @@ Two other local files matter:
 ./jobhunt.sh verify --dry-run                # DNS-check every HR address
 
 ./jobhunt.sh alerts                          # fresh roles from Naukri alert emails
+./jobhunt.sh speculative --list              # infra companies with no matching posting
+./jobhunt.sh speculative --limit 30          # draft speculative applications
 ./jobhunt.sh import-sent --days 120          # backfill manual applications
 ./jobhunt.sh replies                         # replied / auto-ack / bounced / silent
 ./jobhunt.sh followup                        # dry run: who would get a nudge
@@ -268,6 +276,31 @@ exists to stop you opening the site just to find out what is new.
 Because it only ever reads mail you already received, it makes no request to
 Naukri's servers at all — the only connection is IMAP to your own Gmail.
 
+### `speculative` — when nothing is advertising
+
+Waiting for a perfect posting is why the email lane goes quiet: ~26 companies
+ever scored as relevant and 23 of them have been contacted. The `speculative`
+lane flips the question around — instead of *which posting matches my profile*,
+it asks *which reachable companies actually run Linux infrastructure*.
+
+A company qualifies when all of these hold:
+
+- it publishes an HR address, and that address' domain plausibly matches its name
+- its current postings score below the shortlist threshold (nothing matches)
+- its job descriptions mention at least `--min-infra` (default 3) real
+  infrastructure keywords — linux, aws, datacenter, kubernetes, ipmi, noc…
+- it is not on the 60-day cooldown, not in the blocklist, and not your employer
+
+```bash
+./jobhunt.sh speculative --list              # who qualifies, compose nothing
+./jobhunt.sh speculative --limit 30 --min-infra 4
+```
+
+Drafts go through the normal approve → send flow, so nothing leaves without you
+reading it. Two rules keep it honest: the message says plainly that it is
+speculative, and it only ever goes to a published `careers@`/`hr@` mailbox —
+never to a named individual who happened to appear in a posting.
+
 ## Layout
 
 ```text
@@ -289,6 +322,7 @@ jobhunt/                 package
   followup.py            eligibility, threading, business-day maths
   import_sent.py         backfill manual applications
   alerts.py              parse Naukri alert emails into a dated digest
+  speculative.py         email infra companies with no matching posting
   verify.py              DNS checks for HR addresses
   cli.py                 command surface
   companies.json         pan-India company registry

@@ -106,6 +106,7 @@ _MIGRATIONS = (
     ("applications", "reply_status", "TEXT"),
     ("applications", "reply_evidence", "TEXT"),
     ("applications", "reply_checked_at", "TEXT"),
+    ("applications", "intent", "TEXT DEFAULT 'application'"),
 )
 
 
