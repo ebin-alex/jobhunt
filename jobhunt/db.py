@@ -168,7 +168,15 @@ def upsert_job(con: sqlite3.Connection, job: dict) -> bool:
     """Insert or refresh a job. Returns True if this job is new to the DB."""
     ts = now_iso()
     key = company_key(job["company"])
-    cur = con.execute(
+    source_id = str(job["source_job_id"])
+    already_known = (
+        con.execute(
+            "SELECT 1 FROM jobs WHERE source = ? AND source_job_id = ?",
+            (job["source"], source_id),
+        ).fetchone()
+        is not None
+    )
+    con.execute(
         """
         INSERT INTO jobs (source, source_job_id, title, company, company_key,
                           hr_emails, apply_url, location, jd_text, posted_at,
@@ -190,7 +198,7 @@ def upsert_job(con: sqlite3.Connection, job: dict) -> bool:
         """,
         {
             "source": job["source"],
-            "source_job_id": str(job["source_job_id"]),
+            "source_job_id": source_id,
             "title": job["title"],
             "company": job["company"],
             "company_key": key,
@@ -205,7 +213,7 @@ def upsert_job(con: sqlite3.Connection, job: dict) -> bool:
             "ts": ts,
         },
     )
-    is_new = cur.lastrowid is not None and cur.rowcount == 1
+    is_new = not already_known
     con.execute(
         """
         INSERT INTO companies (company_key, display_name, domain)

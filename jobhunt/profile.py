@@ -40,6 +40,7 @@ class Profile:
     resumes: dict[str, str] = field(default_factory=dict)
     fallback_resume: str = DEFAULT_RESUME
     attachment_names: dict[str, str] = field(default_factory=dict)
+    current_ctc: str = ""
 
     # -- resumes ---------------------------------------------------------
 
@@ -69,6 +70,7 @@ class Profile:
             "{GitHub}": self.github,
             "{Notice Period}": self.notice_period,
             "{Expected CTC}": self.expected_ctc,
+            "{Current CTC}": self.current_ctc,
             "{Relocate}": self.relocate,
             "{Last Working Day}": self.last_working_day,
         }
@@ -115,6 +117,7 @@ def load(path: Path | None = None) -> Profile:
         github=str(identity.get("github", "")),
         notice_period=str(application.get("notice_period", "Immediate")),
         expected_ctc=str(application.get("expected_ctc", "")),
+        current_ctc=str(application.get("current_ctc", "")),
         relocate=str(application.get("relocate", "")),
         last_working_day=str(application.get("last_working_day", "")),
         resume_dir=resume_dir,

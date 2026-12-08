@@ -31,4 +31,5 @@ Regards,
 
 Notice period: {Notice Period}
 Willing to relocate: {Relocate}
+Current CTC: {Current CTC}
 Expected CTC: {Expected CTC}

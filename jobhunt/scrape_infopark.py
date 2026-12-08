@@ -8,6 +8,7 @@ more HR email addresses as mailto links or plain text.
 from __future__ import annotations
 
 import re
+from datetime import date, datetime
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
@@ -25,13 +26,59 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def _parse_listing_page(page: int) -> tuple[list[dict], int]:
-    """Return the job rows on a page plus the highest page number seen."""
-    resp = http.get(f"{LIST_URL}?page={page}")
-    if resp.status_code != 200:
-        return [], page
-    soup = BeautifulSoup(resp.text, "html.parser")
+def _parse_date(text: str) -> date | None:
+    """Infopark writes dates as 08-Dec-2026 (and sometimes 08-12-2026)."""
+    raw = (text or "").strip()
+    for fmt in ("%d-%b-%Y", "%d-%m-%Y"):
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    return None
 
+
+def _is_expired(row: dict, today: date) -> bool:
+    """Closed postings stay on the board for years; they are not leads."""
+    closes = _parse_date(row.get("closes_at", ""))
+    return closes is not None and closes < today
+
+
+def _card_rows(soup) -> list[dict]:
+    """Current markup: one <div class="company-area job-area"> per posting.
+
+    Infopark replaced the old job table with these cards, which is why the
+    table-only parser silently returned nothing and missed every new posting.
+    """
+    rows: list[dict] = []
+    for card in soup.select(".job-area"):
+        title_el = card.select_one(".comp-name")
+        company_el = card.select_one(".job-comp-name")
+        link = card.select_one("a.job-apply")
+        href = (link.get("href") if link else "") or ""
+        if not title_el or not company_el or "/company-jobs/details/" not in href:
+            continue
+
+        text = _clean(card.get_text(" "))
+        created = re.search(r"Created Date:\s*([0-9]{2}-[A-Za-z]{3}-[0-9]{4})", text)
+        ends = re.search(r"End Date:\s*([0-9]{2}-[A-Za-z]{3}-[0-9]{4})", text)
+        place = card.select_one("li span.text-truncate")
+
+        rows.append(
+            {
+                "posted_at": created.group(1) if created else "",
+                "title": _clean(title_el.get_text(" ")),
+                "company": _clean(company_el.get_text(" ")),
+                "closes_at": ends.group(1) if ends else "",
+                "location": _clean(place.get_text(" ")) if place else "",
+                "url": urljoin(BASE, href),
+                "source_job_id": href.rstrip("/").split("/company-jobs/details/")[-1],
+            }
+        )
+    return rows
+
+
+def _table_rows(soup) -> list[dict]:
+    """Older markup: a table with the detail link in the last cell."""
     rows: list[dict] = []
     for link in soup.select('a[href*="/company-jobs/details/"]'):
         href = link.get("href") or ""
@@ -48,10 +95,22 @@ def _parse_listing_page(page: int) -> tuple[list[dict], int]:
                 "title": cells[1],
                 "company": cells[2],
                 "closes_at": cells[3],
+                "location": "",
                 "url": urljoin(BASE, href),
                 "source_job_id": href.rstrip("/").split("/company-jobs/details/")[-1],
             }
         )
+    return rows
+
+
+def _parse_listing_page(page: int) -> tuple[list[dict], int]:
+    """Return the job rows on a page plus the highest page number seen."""
+    resp = http.get(f"{LIST_URL}?page={page}")
+    if resp.status_code != 200:
+        return [], page
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    rows = _card_rows(soup) or _table_rows(soup)
 
     # Discover the real last page from the pagination links.
     last_page = page
@@ -84,10 +143,17 @@ def _parse_detail(url: str) -> tuple[list[str], str]:
 
     text = _clean(soup.get_text(" "))
     # Drop the shared chrome: keep only the middle of the page.
-    if "Career Opportunities" in text:
-        text = text.split("Career Opportunities", 1)[1]
-    if "About Infopark" in text:
-        text = text.split("About Infopark", 1)[0]
+    for marker in ("Job Summary", "Career Opportunities"):
+        if marker in text:
+            text = text.split(marker, 1)[1]
+            break
+    for stop in ("If this opportunity aligns", "About Infopark"):
+        if stop in text:
+            text = text.split(stop, 1)[0]
+            break
+    # The site repeats the description as escaped HTML; keep the readable copy.
+    if "<p>" in text:
+        text = text.split("<p>", 1)[0]
 
     return emails_mod.sort_emails(cleaned), text.strip()
 
@@ -95,25 +161,30 @@ def _parse_detail(url: str) -> tuple[list[str], str]:
 def scrape(con, *, fetch_details: bool = True, max_pages: int | None = None) -> dict:
     known = db.existing_source_ids(con, "infopark")
     needs_details = db.ids_missing_details(con, "infopark")
-    stats = {"seen": 0, "new": 0, "details_fetched": 0, "errors": 0}
+    stats = {"seen": 0, "new": 0, "details_fetched": 0, "errors": 0, "expired": 0}
+    today = date.today()
 
     page = 1
-    last_page = 1
+    expired_streak = 0
     while True:
-        rows, discovered = _parse_listing_page(page)
-        last_page = max(last_page, discovered)
+        rows, _discovered = _parse_listing_page(page)
         if not rows:
             break
 
+        page_expired = 0
         for row in rows:
             stats["seen"] += 1
+            if _is_expired(row, today):
+                stats["expired"] += 1
+                page_expired += 1
+                continue
             job = {
                 "source": "infopark",
                 "source_job_id": row["source_job_id"],
                 "title": row["title"],
                 "company": row["company"],
                 "apply_url": row["url"],
-                "location": "Infopark, Kochi",
+                "location": row.get("location") or "Infopark, Kochi",
                 "posted_at": row["posted_at"],
                 "closes_at": row["closes_at"],
                 "is_walk_in": 0,
@@ -140,8 +211,14 @@ def scrape(con, *, fetch_details: bool = True, max_pages: int | None = None) -> 
 
         if max_pages and page >= max_pages:
             break
-        if page >= last_page:
+        # Newest postings come first, so a run of fully-expired pages means we
+        # have reached the historical archive and nothing below is live.
+        expired_streak = expired_streak + 1 if page_expired == len(rows) else 0
+        if expired_streak >= 3:
             break
+        # Do not trust the "last page" hint: the pagination widget shows
+        # "1 2 3 4 5 ... Next", so it under-reports the real end. Keep going
+        # until a page comes back empty.
         page += 1
         http.throttle(0.3)
 
