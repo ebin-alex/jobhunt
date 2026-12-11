@@ -55,8 +55,20 @@ def _card_rows(soup) -> list[dict]:
         company_el = card.select_one(".job-comp-name")
         link = card.select_one("a.job-apply")
         href = (link.get("href") if link else "") or ""
-        if not title_el or not company_el or "/company-jobs/details/" not in href:
+        if not title_el or not company_el or not href:
             continue
+        # Apply links now point at /jobs/<company-slug>/<title-slug>. The older
+        # /company-jobs/details/<id>/<id> form still serves the same page and is
+        # kept as a commented-out remnant inside the card, so prefer its numeric
+        # id for stable dedupe across the two schemes.
+        if "/jobs/" not in href and "/company-jobs/details/" not in href:
+            continue
+        legacy = re.search(r"company-jobs/details/(\d+/\d+)", str(card))
+        source_job_id = (
+            legacy.group(1)
+            if legacy
+            else href.rstrip("/").split("/jobs/")[-1]
+        )
 
         text = _clean(card.get_text(" "))
         created = re.search(r"Created Date:\s*([0-9]{2}-[A-Za-z]{3}-[0-9]{4})", text)
@@ -71,7 +83,7 @@ def _card_rows(soup) -> list[dict]:
                 "closes_at": ends.group(1) if ends else "",
                 "location": _clean(place.get_text(" ")) if place else "",
                 "url": urljoin(BASE, href),
-                "source_job_id": href.rstrip("/").split("/company-jobs/details/")[-1],
+                "source_job_id": source_job_id,
             }
         )
     return rows

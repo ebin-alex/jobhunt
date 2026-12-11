@@ -76,6 +76,30 @@ def test_cards_take_precedence_and_are_not_duplicated():
     assert len(rows) == 1
 
 
+def test_new_jobs_url_scheme_is_parsed():
+    """Infopark moved Apply links to /jobs/<company>/<title> and left the old
+    numeric link commented out; the numeric id must still win for dedupe."""
+    html = CARD_HTML.replace(
+        '<a href="https://infopark.in/company-jobs/details/209/27253" class="job-apply">',
+        '<!--<a href="https://infopark.in/company-jobs/details/209/27253" class="job-apply">-->'
+        '<a class="job-apply" href="https://infopark.in/jobs/ndimensionz/system-engineer">',
+    )
+    rows = _card_rows(BeautifulSoup(html, "html.parser"))
+    assert len(rows) == 1
+    assert rows[0]["source_job_id"] == "209/27253"
+    assert rows[0]["url"] == "https://infopark.in/jobs/ndimensionz/system-engineer"
+
+
+def test_slug_is_used_when_no_legacy_id_exists():
+    html = CARD_HTML.replace(
+        '<a href="https://infopark.in/company-jobs/details/209/27253" class="job-apply">',
+        '<a class="job-apply" href="https://infopark.in/jobs/ndimensionz/system-engineer">',
+    )
+    rows = _card_rows(BeautifulSoup(html, "html.parser"))
+    assert len(rows) == 1
+    assert rows[0]["source_job_id"] == "ndimensionz/system-engineer"
+
+
 def test_card_without_an_apply_link_is_skipped():
     broken = CARD_HTML.replace('class="job-apply"', 'class="job-apply-disabled"')
     assert _card_rows(BeautifulSoup(broken, "html.parser")) == []
